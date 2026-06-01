@@ -53,6 +53,18 @@ open build/BetterMaigc.app
 ./scripts/smoke-launch.sh 10
 ```
 
+安装到“应用程序”目录时，使用稳定的 Apple Development 证书签名：
+
+```bash
+./scripts/install-app.sh
+```
+
+如果此前安装过临时签名版本，首次迁移时清除旧的辅助功能记录：
+
+```bash
+./scripts/install-app.sh --reset-accessibility
+```
+
 首次打开后，根据引导在“系统设置 > 隐私与安全性 > 辅助功能”中授权 BetterMaigc。
 
 ## 官网发布
