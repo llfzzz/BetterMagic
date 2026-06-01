@@ -25,6 +25,13 @@ let package = Package(
                 .swiftLanguageMode(.v5),
             ]
         ),
+        .testTarget(
+            name: "BetterMaigcAppTests",
+            dependencies: ["BetterMaigcApp"],
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+            ]
+        ),
         .executableTarget(
             name: "BetterMaigcApp",
             dependencies: ["BetterMaigcCore"],

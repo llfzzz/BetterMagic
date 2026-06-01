@@ -17,6 +17,13 @@ struct ActionExecutorTests {
         #expect(events.inputs.isEmpty)
     }
 
+    @Test func explainsHowToGrantMissingAccessibilityPermission() {
+        #expect(
+            ActionExecutorError.accessibilityPermissionRequired.localizedDescription
+                == "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMaigc。"
+        )
+    }
+
     @Test func routesSupportedInputActions() throws {
         let events = EventSinkStub()
         let executor = ActionExecutor(
@@ -85,4 +92,3 @@ private final class ApplicationLauncherStub: ApplicationLaunching {
         bundleIDs.append(bundleID)
     }
 }
-

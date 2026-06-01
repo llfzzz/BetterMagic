@@ -32,6 +32,11 @@ struct SettingsRootView: View {
                 set: { if !$0 { model.clearLastError() } }
             )
         ) {
+            if !model.accessibilityTrusted {
+                Button("打开辅助功能设置") {
+                    model.openAccessibilitySettings()
+                }
+            }
             Button("好") { model.clearLastError() }
         } message: {
             Text(model.lastError ?? "")
@@ -68,4 +73,3 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
         }
     }
 }
-

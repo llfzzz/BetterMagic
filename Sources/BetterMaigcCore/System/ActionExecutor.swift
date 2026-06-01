@@ -1,10 +1,21 @@
 import AppKit
 import CoreGraphics
 
-public enum ActionExecutorError: Error, Equatable {
+public enum ActionExecutorError: Error, Equatable, LocalizedError {
     case accessibilityPermissionRequired
     case applicationNotFound(String)
     case eventCreationFailed
+
+    public var errorDescription: String? {
+        switch self {
+        case .accessibilityPermissionRequired:
+            return "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMaigc。"
+        case let .applicationNotFound(bundleID):
+            return "找不到要打开的应用：\(bundleID)"
+        case .eventCreationFailed:
+            return "无法创建系统输入事件。"
+        }
+    }
 }
 
 public enum PostedInput: Equatable, Sendable {
@@ -179,4 +190,3 @@ private extension SystemAction {
         }
     }
 }
-
