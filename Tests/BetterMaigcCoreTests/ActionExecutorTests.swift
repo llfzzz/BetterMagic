@@ -1,0 +1,88 @@
+import Testing
+@testable import BetterMaigcCore
+
+struct ActionExecutorTests {
+    @Test func rejectsActionWhenAccessibilityPermissionIsMissing() {
+        let permission = PermissionStub(isTrusted: false)
+        let events = EventSinkStub()
+        let executor = ActionExecutor(
+            permission: permission,
+            eventSink: events,
+            applicationLauncher: ApplicationLauncherStub()
+        )
+
+        #expect(throws: ActionExecutorError.accessibilityPermissionRequired) {
+            try executor.execute(.middleClick)
+        }
+        #expect(events.inputs.isEmpty)
+    }
+
+    @Test func routesSupportedInputActions() throws {
+        let events = EventSinkStub()
+        let executor = ActionExecutor(
+            permission: PermissionStub(isTrusted: true),
+            eventSink: events,
+            applicationLauncher: ApplicationLauncherStub()
+        )
+
+        try executor.execute(.middleClick)
+        try executor.execute(.shortcut(.nextTab))
+        try executor.execute(.system(.missionControl))
+
+        #expect(events.inputs == [
+            .middleClick,
+            .shortcut(.nextTab),
+            .system(.missionControl),
+        ])
+    }
+
+    @Test func routesApplicationLaunch() throws {
+        let launcher = ApplicationLauncherStub()
+        let executor = ActionExecutor(
+            permission: PermissionStub(isTrusted: true),
+            eventSink: EventSinkStub(),
+            applicationLauncher: launcher
+        )
+
+        try executor.execute(.launchApp(bundleID: "com.apple.Safari"))
+
+        #expect(launcher.bundleIDs == ["com.apple.Safari"])
+    }
+
+    @Test func disabledActionDoesNotRequirePermission() throws {
+        let executor = ActionExecutor(
+            permission: PermissionStub(isTrusted: false),
+            eventSink: EventSinkStub(),
+            applicationLauncher: ApplicationLauncherStub()
+        )
+
+        try executor.execute(.disabled)
+    }
+}
+
+private final class PermissionStub: AccessibilityAuthorizing {
+    let isTrusted: Bool
+
+    init(isTrusted: Bool) {
+        self.isTrusted = isTrusted
+    }
+
+    func prompt() {}
+}
+
+private final class EventSinkStub: InputEventPosting {
+    var inputs: [PostedInput] = []
+
+    func post(_ input: PostedInput) throws {
+        inputs.append(input)
+    }
+}
+
+private final class ApplicationLauncherStub: ApplicationLaunching {
+    var bundleIDs: [String] = []
+
+    func launch(bundleID: String) throws {
+        bundleIDs.append(bundleID)
+    }
+}
+
