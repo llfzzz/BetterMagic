@@ -125,11 +125,26 @@ struct DiagnosticsView: View {
                     diagnosticRow("辅助功能权限", model.accessibilityTrusted ? "已授权" : "未授权")
                     diagnosticRow("已接收触点帧", "\(model.receivedFrameCount)")
                     diagnosticRow("最近一帧触点数", "\(model.lastTouchCount)")
+                    diagnosticRow("最大触点数", "\(model.maximumTouchCountSeen)")
+                    diagnosticRow("已识别手势", "\(model.recognizedGestureCount)")
+                    diagnosticRow(
+                        "最近识别手势",
+                        model.lastRecognizedGesture?.displayName ?? "暂无"
+                    )
+                    diagnosticRow("已执行动作", "\(model.executedActionCount)")
+                    diagnosticRow(
+                        "最近执行动作",
+                        model.lastExecutedAction?.displayName ?? "暂无"
+                    )
+                    diagnosticRow("最近错误", model.lastError ?? "暂无")
                     diagnosticRow("配置目录", ProfileStore.defaultDirectoryURL.path)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Button("重新检测设备") { model.restartAdapter() }
+            HStack {
+                Button("重置诊断") { model.resetDiagnostics() }
+                Button("重新检测设备") { model.restartAdapter() }
+            }
         }
     }
 
@@ -392,4 +407,3 @@ private extension NSEvent.ModifierFlags {
         return result
     }
 }
-

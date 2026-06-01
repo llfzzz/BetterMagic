@@ -38,6 +38,38 @@ struct GestureCoordinatorTests {
         #expect(executor.actions == [.disabled])
     }
 
+    @Test func reportsRecognizedGestureBeforeExecutingAction() {
+        let executor = ExecutorStub()
+        let coordinator = GestureCoordinator(
+            configuration: .default,
+            executor: executor,
+            frontmostApplication: FrontmostApplicationStub(bundleID: nil)
+        )
+        var recognized: [GestureID] = []
+        coordinator.onGesture = { recognized.append($0) }
+
+        coordinator.handle(.init(deviceID: 11, timestamp: 0, touches: touches))
+        coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
+
+        #expect(recognized == [.threeFingerTap])
+    }
+
+    @Test func reportsSuccessfullyExecutedAction() {
+        let executor = ExecutorStub()
+        let coordinator = GestureCoordinator(
+            configuration: .default,
+            executor: executor,
+            frontmostApplication: FrontmostApplicationStub(bundleID: nil)
+        )
+        var executed: [GestureAction] = []
+        coordinator.onActionExecuted = { executed.append($0) }
+
+        coordinator.handle(.init(deviceID: 11, timestamp: 0, touches: touches))
+        coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
+
+        #expect(executed == [.middleClick])
+    }
+
     @Test func pausedConfigurationDoesNotProcessFrames() {
         let executor = ExecutorStub()
         var profile = ProfileConfiguration.default
@@ -74,4 +106,3 @@ private final class FrontmostApplicationStub: FrontmostApplicationProviding {
         bundleID
     }
 }
-

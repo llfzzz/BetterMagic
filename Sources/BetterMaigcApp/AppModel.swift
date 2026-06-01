@@ -10,6 +10,11 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var receivedFrameCount = 0
     @Published private(set) var lastTouchCount = 0
+    @Published private(set) var maximumTouchCountSeen = 0
+    @Published private(set) var recognizedGestureCount = 0
+    @Published private(set) var lastRecognizedGesture: GestureID?
+    @Published private(set) var executedActionCount = 0
+    @Published private(set) var lastExecutedAction: GestureAction?
 
     let permission: AccessibilityPermission
     private let store: ProfileStore
@@ -53,6 +58,18 @@ final class AppModel: ObservableObject {
         coordinator.onError = { [weak self] error in
             DispatchQueue.main.async {
                 self?.lastError = error.localizedDescription
+            }
+        }
+        coordinator.onGesture = { [weak self] gesture in
+            DispatchQueue.main.async {
+                self?.recognizedGestureCount += 1
+                self?.lastRecognizedGesture = gesture
+            }
+        }
+        coordinator.onActionExecuted = { [weak self] action in
+            DispatchQueue.main.async {
+                self?.executedActionCount += 1
+                self?.lastExecutedAction = action
             }
         }
 
@@ -174,6 +191,17 @@ final class AppModel: ObservableObject {
         lastError = nil
     }
 
+    func resetDiagnostics() {
+        receivedFrameCount = 0
+        lastTouchCount = 0
+        maximumTouchCountSeen = 0
+        recognizedGestureCount = 0
+        lastRecognizedGesture = nil
+        executedActionCount = 0
+        lastExecutedAction = nil
+        lastError = nil
+    }
+
     func openReleasesPage() {
         NSWorkspace.shared.open(ProductLinks.releases)
     }
@@ -191,6 +219,7 @@ final class AppModel: ObservableObject {
     private func handle(_ frame: TouchFrame) {
         receivedFrameCount += 1
         lastTouchCount = frame.touches.count
+        maximumTouchCountSeen = max(maximumTouchCountSeen, frame.touches.count)
         coordinator.handle(frame)
     }
 

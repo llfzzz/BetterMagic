@@ -65,6 +65,19 @@ struct ActionExecutorTests {
 
         try executor.execute(.disabled)
     }
+
+    @Test func routesDockManagedSystemActionsThroughDockNotifications() throws {
+        let notifications = DockNotificationSinkStub()
+        let events = CoreGraphicsEventSink(dockNotifications: notifications)
+
+        try events.post(.system(.missionControl))
+        try events.post(.system(.showDesktop))
+
+        #expect(notifications.notifications == [
+            .missionControl,
+            .showDesktop,
+        ])
+    }
 }
 
 private final class PermissionStub: AccessibilityAuthorizing {
@@ -90,5 +103,13 @@ private final class ApplicationLauncherStub: ApplicationLaunching {
 
     func launch(bundleID: String) throws {
         bundleIDs.append(bundleID)
+    }
+}
+
+private final class DockNotificationSinkStub: DockNotificationPosting {
+    var notifications: [DockNotification] = []
+
+    func post(_ notification: DockNotification) throws {
+        notifications.append(notification)
     }
 }

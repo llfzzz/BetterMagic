@@ -1,10 +1,12 @@
 import AppKit
+import ApplicationServices
 import CoreGraphics
 
 public enum ActionExecutorError: Error, Equatable, LocalizedError {
     case accessibilityPermissionRequired
     case applicationNotFound(String)
     case eventCreationFailed
+    case dockNotificationFailed(String)
 
     public var errorDescription: String? {
         switch self {
@@ -14,8 +16,19 @@ public enum ActionExecutorError: Error, Equatable, LocalizedError {
             return "找不到要打开的应用：\(bundleID)"
         case .eventCreationFailed:
             return "无法创建系统输入事件。"
+        case let .dockNotificationFailed(notification):
+            return "无法触发系统导航动作：\(notification)"
         }
     }
+}
+
+public enum DockNotification: String, Equatable, Sendable {
+    case missionControl = "com.apple.expose.awake"
+    case showDesktop = "com.apple.showdesktop.awake"
+}
+
+public protocol DockNotificationPosting: AnyObject {
+    func post(_ notification: DockNotification) throws
 }
 
 public enum PostedInput: Equatable, Sendable {
@@ -81,7 +94,13 @@ public final class ActionExecutor: ActionExecuting {
 }
 
 public final class CoreGraphicsEventSink: InputEventPosting {
-    public init() {}
+    private let dockNotifications: DockNotificationPosting
+
+    public init(
+        dockNotifications: DockNotificationPosting = CoreDockNotificationSink()
+    ) {
+        self.dockNotifications = dockNotifications
+    }
 
     public func post(_ input: PostedInput) throws {
         switch input {
@@ -89,6 +108,10 @@ public final class CoreGraphicsEventSink: InputEventPosting {
             try postMiddleClick()
         case let .shortcut(chord):
             try postKeyChord(chord)
+        case .system(.missionControl):
+            try dockNotifications.post(.missionControl)
+        case .system(.showDesktop):
+            try dockNotifications.post(.showDesktop)
         case let .system(action):
             try postKeyChord(action.keyChord)
         }
@@ -134,6 +157,24 @@ public final class CoreGraphicsEventSink: InputEventPosting {
         up.post(tap: .cghidEventTap)
     }
 }
+
+public final class CoreDockNotificationSink: DockNotificationPosting {
+    public init() {}
+
+    public func post(_ notification: DockNotification) throws {
+        guard coreDockSendNotification(notification.rawValue as CFString, 0)
+            == .success
+        else {
+            throw ActionExecutorError.dockNotificationFailed(notification.rawValue)
+        }
+    }
+}
+
+@_silgen_name("CoreDockSendNotification")
+private func coreDockSendNotification(
+    _ notification: CFString,
+    _ unknown: Int32
+) -> CGError
 
 public final class WorkspaceApplicationLauncher: ApplicationLaunching {
     public init() {}

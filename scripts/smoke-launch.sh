@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_PATH="$ROOT_DIR/build/BetterMaigc.app"
+APP_PATH="${APP_PATH:-$ROOT_DIR/build/BetterMaigc.app}"
 EXECUTABLE_PATH="$APP_PATH/Contents/MacOS/BetterMaigc"
 WAIT_SECONDS="${1:-5}"
 REPORTS_DIR="$HOME/Library/Logs/DiagnosticReports"
