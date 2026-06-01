@@ -110,6 +110,15 @@ struct GeneralSettingsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+
+            GroupBox("本版本更新 · 0.1.0") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("提升 Magic Mouse 三指手势的稳定性", systemImage: "computermouse")
+                    Label("优化 Mission Control 与显示桌面动作", systemImage: "rectangle.3.group")
+                    Label("修复权限识别和设置窗口置前问题", systemImage: "checkmark.shield")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }
