@@ -17,7 +17,6 @@ public final class MultitouchRuntime: MultitouchRuntimeProviding {
     private let unregisterCallback: UnregisterCallback
     private let startDevice: StartDevice
     private let stopDevice: StopDevice
-    private let releaseDevice: ReleaseDevice
     private let getFamilyID: GetFamilyID
     private let getDeviceID: GetDeviceID
     private var retainedDeviceList: CFMutableArray?
@@ -35,7 +34,6 @@ public final class MultitouchRuntime: MultitouchRuntimeProviding {
             unregisterCallback = try Self.load("MTUnregisterContactFrameCallback", from: handle)
             startDevice = try Self.load("MTDeviceStart", from: handle)
             stopDevice = try Self.load("MTDeviceStop", from: handle)
-            releaseDevice = try Self.load("MTDeviceRelease", from: handle)
             getFamilyID = try Self.load("MTDeviceGetFamilyID", from: handle)
             getDeviceID = try Self.load("MTDeviceGetDeviceID", from: handle)
         } catch {
@@ -84,7 +82,6 @@ public final class MultitouchRuntime: MultitouchRuntimeProviding {
             unregisterCallback(subscription.device, multitouchFrameCallback)
             stopDevice(subscription.device)
             MultitouchCallbackRegistry.shared.remove(device: subscription.device)
-            releaseDevice(subscription.device)
         }
         subscriptions.removeAll()
         retainedDeviceList = nil
@@ -134,7 +131,6 @@ private typealias RegisterCallback = @convention(c) (MTDeviceRef, RawFrameCallba
 private typealias UnregisterCallback = @convention(c) (MTDeviceRef, RawFrameCallback) -> Void
 private typealias StartDevice = @convention(c) (MTDeviceRef, Int32) -> Void
 private typealias StopDevice = @convention(c) (MTDeviceRef) -> Void
-private typealias ReleaseDevice = @convention(c) (MTDeviceRef) -> Void
 private typealias GetFamilyID = @convention(c) (MTDeviceRef, UnsafeMutablePointer<Int32>) -> Void
 private typealias GetDeviceID = @convention(c) (MTDeviceRef, UnsafeMutablePointer<UInt64>) -> Int32
 

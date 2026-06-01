@@ -55,6 +55,7 @@ public final class MultitouchAdapter: TouchFrameSource {
     private let selector = MagicMouseDeviceSelector()
     private var runtime: MultitouchRuntimeProviding?
     private var polling: Cancelling?
+    private var subscribedDeviceIDs: Set<UInt64>?
 
     public init(
         runtimeFactory: @escaping () throws -> MultitouchRuntimeProviding = {
@@ -92,6 +93,7 @@ public final class MultitouchAdapter: TouchFrameSource {
         polling = nil
         runtime?.stop()
         runtime = nil
+        subscribedDeviceIDs = nil
         status = .paused
     }
 
@@ -100,6 +102,7 @@ public final class MultitouchAdapter: TouchFrameSource {
         polling = nil
         runtime?.stop()
         runtime = nil
+        subscribedDeviceIDs = nil
         status = .idle
     }
 
@@ -111,14 +114,19 @@ public final class MultitouchAdapter: TouchFrameSource {
         )
         let ids = Set(selected.map(\.deviceID))
 
-        do {
-            try runtime.updateSubscriptions(deviceIDs: ids) { [weak self] frame in
-                self?.onFrame?(frame)
+        if ids != subscribedDeviceIDs {
+            do {
+                try runtime.updateSubscriptions(deviceIDs: ids) { [weak self] frame in
+                    self?.onFrame?(frame)
+                }
+                subscribedDeviceIDs = ids
+            } catch {
+                status = .failed(error.localizedDescription)
+                return
             }
-            status = ids.isEmpty ? .noMagicMouse : .listening(deviceCount: ids.count)
-        } catch {
-            status = .failed(error.localizedDescription)
         }
+
+        status = ids.isEmpty ? .noMagicMouse : .listening(deviceCount: ids.count)
     }
 }
 
@@ -157,4 +165,3 @@ private final class DispatchTimerCancellation: Cancelling {
         cancel()
     }
 }
-

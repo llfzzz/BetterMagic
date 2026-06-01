@@ -9,6 +9,7 @@ let package = Package(
     ],
     products: [
         .library(name: "BetterMaigcCore", targets: ["BetterMaigcCore"]),
+        .executable(name: "BetterMaigc", targets: ["BetterMaigcApp"]),
     ],
     targets: [
         .target(
@@ -24,6 +25,12 @@ let package = Package(
                 .swiftLanguageMode(.v5),
             ]
         ),
+        .executableTarget(
+            name: "BetterMaigcApp",
+            dependencies: ["BetterMaigcCore"],
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+            ]
+        ),
     ]
 )
-

@@ -62,6 +62,23 @@ struct MultitouchAdapterTests {
         #expect(adapter.status == .listening(deviceCount: 1))
     }
 
+    @Test func pollingDoesNotResubscribeWhenDeviceSetIsUnchanged() throws {
+        let runtime = RuntimeStub(
+            descriptors: [.init(deviceID: 11, familyID: 112)]
+        )
+        let scheduler = SchedulerStub()
+        let adapter = MultitouchAdapter(
+            runtimeFactory: { runtime },
+            inventory: InventoryStub(ids: [11]),
+            scheduler: scheduler
+        )
+
+        try adapter.start()
+        scheduler.fire()
+
+        #expect(runtime.updateCallCount == 1)
+    }
+
     @Test func stopUnsubscribesAndCancelsPolling() throws {
         let runtime = RuntimeStub(
             descriptors: [.init(deviceID: 11, familyID: 112)]
@@ -99,6 +116,7 @@ private final class RuntimeStub: MultitouchRuntimeProviding {
     var descriptors: [MultitouchDeviceDescriptor]
     var subscribedDeviceIDs: Set<UInt64> = []
     var stopCallCount = 0
+    var updateCallCount = 0
     private var frameHandler: ((TouchFrame) -> Void)?
 
     init(descriptors: [MultitouchDeviceDescriptor]) {
@@ -109,6 +127,7 @@ private final class RuntimeStub: MultitouchRuntimeProviding {
         deviceIDs: Set<UInt64>,
         onFrame: @escaping (TouchFrame) -> Void
     ) throws {
+        updateCallCount += 1
         subscribedDeviceIDs = deviceIDs
         frameHandler = onFrame
     }
