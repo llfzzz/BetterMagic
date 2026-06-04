@@ -47,6 +47,12 @@ swift test
 open build/BetterMaigc.app
 ```
 
+生成当前版本 zip 和 DMG 发布包：
+
+```bash
+./scripts/package-release.sh
+```
+
 连接 Magic Mouse 后执行启动冒烟检查：
 
 ```bash
@@ -78,3 +84,10 @@ export NOTARY_KEYCHAIN_PROFILE="bettermaigc-notary"
 ```
 
 签名前需要将临时 Bundle ID `com.bettermaigc.BetterMaigc` 和临时更新链接替换为正式值。
+
+## 版本与发布
+
+- 版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+- 发布流程见 [docs/RELEASE.md](docs/RELEASE.md)。
+- GitHub Release 中的 DMG 适合下载后拖拽安装到 Applications；zip 包可作备用
+  下载。`build/` 和 `.build/` 仍保持忽略，不直接提交到源码仓库。
