@@ -5,16 +5,8 @@ import Foundation
 @MainActor
 final class AppModel: ObservableObject {
     @Published private(set) var profile: ProfileConfiguration
-    @Published private(set) var adapterStatus: MultitouchAdapterStatus = .idle
     @Published private(set) var accessibilityTrusted = false
     @Published private(set) var lastError: String?
-    @Published private(set) var receivedFrameCount = 0
-    @Published private(set) var lastTouchCount = 0
-    @Published private(set) var maximumTouchCountSeen = 0
-    @Published private(set) var recognizedGestureCount = 0
-    @Published private(set) var lastRecognizedGesture: GestureID?
-    @Published private(set) var executedActionCount = 0
-    @Published private(set) var lastExecutedAction: GestureAction?
 
     let permission: AccessibilityPermission
     private let store: ProfileStore
@@ -50,67 +42,18 @@ final class AppModel: ObservableObject {
                 self?.handle(frame)
             }
         }
-        adapter.onStatusChange = { [weak self] status in
-            DispatchQueue.main.async {
-                self?.adapterStatus = status
-            }
-        }
         coordinator.onError = { [weak self] error in
             DispatchQueue.main.async {
-                self?.lastError = error.localizedDescription
-            }
-        }
-        coordinator.onGesture = { [weak self] gesture in
-            DispatchQueue.main.async {
-                self?.recognizedGestureCount += 1
-                self?.lastRecognizedGesture = gesture
-            }
-        }
-        coordinator.onActionExecuted = { [weak self] action in
-            DispatchQueue.main.async {
-                self?.executedActionCount += 1
-                self?.lastExecutedAction = action
+                self?.handle(error)
             }
         }
 
-        if !profile.isPaused {
-            startAdapter()
-        }
+        startAdapter()
         permissionTimer = .scheduledTimer(withTimeInterval: 1, repeats: true) {
             [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.refreshAccessibilityPermission()
             }
-        }
-    }
-
-    var menuBarSymbol: String {
-        if profile.isPaused { return "computermouse.fill" }
-        switch adapterStatus {
-        case .listening:
-            return "computermouse"
-        case .unsupported, .failed:
-            return "exclamationmark.triangle"
-        case .idle, .noMagicMouse, .paused:
-            return "computermouse"
-        }
-    }
-
-    var statusTitle: String {
-        if profile.isPaused { return "增强功能已暂停" }
-        switch adapterStatus {
-        case .idle:
-            return "正在启动"
-        case .unsupported:
-            return "当前系统不支持触点框架"
-        case .noMagicMouse:
-            return "未检测到已连接的 Magic Mouse"
-        case let .listening(deviceCount):
-            return "已连接 \(deviceCount) 只 Magic Mouse"
-        case .paused:
-            return "增强功能已暂停"
-        case let .failed(message):
-            return "运行异常：\(message)"
         }
     }
 
@@ -132,20 +75,6 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
-    func setPaused(_ isPaused: Bool) {
-        updateProfile { $0.isPaused = isPaused }
-        if isPaused {
-            adapter.pause()
-        } else {
-            startAdapter()
-        }
-    }
-
-    func restartAdapter() {
-        guard !profile.isPaused else { return }
-        startAdapter()
-    }
-
     func updateMapping(
         gesture: GestureID,
         action: GestureAction,
@@ -158,6 +87,18 @@ final class AppModel: ObservableObject {
                 $0.appOverrides[bundleID] = mappings
             } else {
                 $0.globalMappings[gesture] = action
+            }
+        }
+    }
+
+    func removeMapping(gesture: GestureID, bundleID: String? = nil) {
+        updateProfile {
+            if let bundleID {
+                var mappings = $0.appOverrides[bundleID] ?? [:]
+                mappings[gesture] = nil
+                $0.appOverrides[bundleID] = mappings
+            } else {
+                $0.globalMappings[gesture] = nil
             }
         }
     }
@@ -191,17 +132,6 @@ final class AppModel: ObservableObject {
         lastError = nil
     }
 
-    func resetDiagnostics() {
-        receivedFrameCount = 0
-        lastTouchCount = 0
-        maximumTouchCountSeen = 0
-        recognizedGestureCount = 0
-        lastRecognizedGesture = nil
-        executedActionCount = 0
-        lastExecutedAction = nil
-        lastError = nil
-    }
-
     func openReleasesPage() {
         NSWorkspace.shared.open(ProductLinks.releases)
     }
@@ -209,18 +139,34 @@ final class AppModel: ObservableObject {
     private func startAdapter() {
         do {
             try adapter.start()
-            adapterStatus = adapter.status
         } catch {
-            adapterStatus = adapter.status
             lastError = "启动触点监听失败：\(error.localizedDescription)"
         }
     }
 
     private func handle(_ frame: TouchFrame) {
-        receivedFrameCount += 1
-        lastTouchCount = frame.touches.count
-        maximumTouchCountSeen = max(maximumTouchCountSeen, frame.touches.count)
         coordinator.handle(frame)
+    }
+
+    private func handle(_ error: Error) {
+        if error as? ActionExecutorError == .accessibilityPermissionRequired {
+            presentAccessibilityPermissionAlert(message: error.localizedDescription)
+        } else {
+            lastError = error.localizedDescription
+        }
+    }
+
+    private func presentAccessibilityPermissionAlert(message: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "需要辅助功能权限"
+        alert.informativeText = message
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "打开辅助功能设置")
+        alert.addButton(withTitle: "取消")
+        if alert.runModal() == .alertFirstButtonReturn {
+            openAccessibilitySettings()
+        }
     }
 
     private func refreshAccessibilityPermission() {

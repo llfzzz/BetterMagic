@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsRootView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var selection: SettingsSection? = .overview
+    @State private var selection: SettingsSection? = .home
 
     var body: some View {
         NavigationSplitView {
@@ -12,17 +12,15 @@ struct SettingsRootView: View {
             }
             .navigationTitle("BetterMaigc")
         } detail: {
-            switch selection ?? .overview {
-            case .overview:
-                OverviewView()
+            switch selection ?? .home {
+            case .home:
+                HomeView()
             case .gestures:
                 GestureMappingsView()
             case .applications:
                 ApplicationOverridesView()
             case .general:
                 GeneralSettingsView()
-            case .diagnostics:
-                DiagnosticsView()
             }
         }
         .alert(
@@ -45,31 +43,28 @@ struct SettingsRootView: View {
 }
 
 private enum SettingsSection: String, CaseIterable, Identifiable {
-    case overview
+    case home
     case gestures
     case applications
     case general
-    case diagnostics
 
     var id: Self { self }
 
     var title: String {
         switch self {
-        case .overview: "概览"
+        case .home: "首页"
         case .gestures: "手势映射"
         case .applications: "应用覆盖"
         case .general: "通用"
-        case .diagnostics: "诊断"
         }
     }
 
     var symbol: String {
         switch self {
-        case .overview: "computermouse"
+        case .home: "house"
         case .gestures: "hand.draw"
         case .applications: "app.badge"
         case .general: "gearshape"
-        case .diagnostics: "stethoscope"
         }
     }
 }

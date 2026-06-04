@@ -10,6 +10,8 @@
     <string>BetterMaigc</string>
     <key>CFBundleIdentifier</key>
     <string>com.bettermaigc.BetterMaigc</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -28,4 +30,3 @@
     <string>Copyright © 2026 BetterMaigc.</string>
 </dict>
 </plist>
-

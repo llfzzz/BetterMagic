@@ -38,7 +38,6 @@ public final class GestureCoordinator {
     }
 
     public func handle(_ frame: TouchFrame) {
-        guard !configuration.isPaused else { return }
         guard let gesture = engine.process(frame) else { return }
         onGesture?(gesture)
 
@@ -46,6 +45,7 @@ public final class GestureCoordinator {
             for: gesture,
             frontmostBundleID: frontmostApplication.frontmostBundleID
         )
+        guard action != .disabled else { return }
         do {
             try executor.execute(action)
             onActionExecuted?(action)

@@ -15,7 +15,7 @@ struct BetterMaigcApp: App {
             MenuContentView()
                 .environmentObject(model)
         } label: {
-            Image(systemName: model.menuBarSymbol)
+            Image(systemName: "computermouse")
         }
 
         Window("BetterMaigc 设置", id: "settings") {

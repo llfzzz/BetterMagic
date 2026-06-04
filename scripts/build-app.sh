@@ -14,6 +14,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$ROOT/Support/Info.plist" "$APP/Contents/Info.plist"
 cp "$BIN_DIR/BetterMaigc" "$APP/Contents/MacOS/BetterMaigc"
+iconutil -c icns "$ROOT/Support/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
   codesign --force --deep --sign - "$APP"
@@ -23,4 +24,3 @@ fi
 
 codesign --verify --deep --strict "$APP"
 echo "Built $APP"
-

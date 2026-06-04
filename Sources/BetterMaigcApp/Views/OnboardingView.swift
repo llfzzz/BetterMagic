@@ -29,15 +29,13 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            ProgressView(value: Double(step + 1), total: 4)
+            ProgressView(value: Double(step + 1), total: Double(lastStep + 1))
             Group {
                 switch step {
                 case 0:
                     welcome
-                case 1:
+                case 1 where !model.accessibilityTrusted:
                     permission
-                case 2:
-                    device
                 default:
                     completed
                 }
@@ -48,7 +46,7 @@ struct OnboardingView: View {
                     Button("上一步") { step -= 1 }
                 }
                 Spacer()
-                if step < 3 {
+                if step < lastStep {
                     Button("下一步") { step += 1 }
                         .buttonStyle(.borderedProminent)
                 } else {
@@ -61,6 +59,10 @@ struct OnboardingView: View {
             }
         }
         .padding(28)
+    }
+
+    private var lastStep: Int {
+        model.accessibilityTrusted ? 1 : 2
     }
 
     private var welcome: some View {
@@ -79,10 +81,6 @@ struct OnboardingView: View {
                 .font(.title.bold())
             Text("该权限用于合成中键与快捷键。未授权时，BetterMaigc 不会执行任何手势动作。")
                 .foregroundStyle(.secondary)
-            StatusLabel(
-                title: model.accessibilityTrusted ? "已授权" : "尚未授权",
-                isPositive: model.accessibilityTrusted
-            )
             HStack {
                 Button("请求权限") { model.requestAccessibility() }
                 Button("打开系统设置") { model.openAccessibilitySettings() }
@@ -90,30 +88,13 @@ struct OnboardingView: View {
         }
     }
 
-    private var device: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("检查 Magic Mouse")
-                .font(.title.bold())
-            Text("首版正式支持 Lightning 与 USB-C 充电款。连接鼠标后，状态会自动刷新。")
-                .foregroundStyle(.secondary)
-            StatusLabel(
-                title: model.statusTitle,
-                isPositive: {
-                    if case .listening = model.adapterStatus { return true }
-                    return false
-                }()
-            )
-            Button("重新检测") { model.restartAdapter() }
-        }
-    }
-
     private var completed: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("设置完成")
                 .font(.title.bold())
-            Text("BetterMaigc 将常驻菜单栏。你可以随时暂停增强功能或调整手势映射。")
+            Text("BetterMaigc 将常驻菜单栏。你可以随时按需添加和调整手势映射。")
                 .foregroundStyle(.secondary)
-            ForEach(GestureID.allCases, id: \.self) {
+            ForEach(GestureID.allCases) {
                 Label($0.displayName, systemImage: $0.symbolName)
             }
         }

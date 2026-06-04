@@ -40,37 +40,27 @@ public enum GestureAction: Codable, Hashable, Sendable {
 }
 
 public struct ProfileConfiguration: Codable, Equatable, Sendable {
+    public static let currentVersion = 2
+
     public var version: Int
-    public var isPaused: Bool
     public var launchAtLogin: Bool
     public var didCompleteOnboarding: Bool
     public var globalMappings: [GestureID: GestureAction]
     public var appOverrides: [String: [GestureID: GestureAction]]
 
     public init(
-        version: Int = 1,
-        isPaused: Bool = false,
+        version: Int = Self.currentVersion,
         launchAtLogin: Bool = false,
         didCompleteOnboarding: Bool = false,
-        globalMappings: [GestureID: GestureAction],
+        globalMappings: [GestureID: GestureAction] = [:],
         appOverrides: [String: [GestureID: GestureAction]] = [:]
     ) {
         self.version = version
-        self.isPaused = isPaused
         self.launchAtLogin = launchAtLogin
         self.didCompleteOnboarding = didCompleteOnboarding
         self.globalMappings = globalMappings
         self.appOverrides = appOverrides
     }
 
-    public static let `default` = ProfileConfiguration(
-        globalMappings: [
-            .threeFingerTap: .middleClick,
-            .swipeLeft: .shortcut(.previousTab),
-            .swipeRight: .shortcut(.nextTab),
-            .swipeUp: .system(.missionControl),
-            .swipeDown: .system(.showDesktop),
-        ]
-    )
+    public static let `default` = ProfileConfiguration()
 }
-

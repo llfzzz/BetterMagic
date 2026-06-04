@@ -3,47 +3,18 @@ import BetterMaigcCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct OverviewView: View {
-    @EnvironmentObject private var model: AppModel
-
+struct HomeView: View {
     var body: some View {
-        SettingsPage(title: "概览", subtitle: "Magic Mouse 增强状态") {
-            GroupBox {
-                VStack(alignment: .leading, spacing: 10) {
-                    StatusLabel(
-                        title: model.statusTitle,
-                        isPositive: {
-                            if case .listening = model.adapterStatus { return true }
-                            return false
-                        }()
-                    )
-                    StatusLabel(
-                        title: model.accessibilityTrusted ? "辅助功能权限已授权" : "需要辅助功能权限",
-                        isPositive: model.accessibilityTrusted
-                    )
-                    HStack {
-                        Button("重新检测设备") { model.restartAdapter() }
-                        if !model.accessibilityTrusted {
-                            Button("打开辅助功能设置") { model.openAccessibilitySettings() }
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            GroupBox("默认开启的稳定五件套") {
-                GestureMappingList(bundleID: nil)
-            }
+        SettingsPage(title: "首页", subtitle: "更多功能即将加入") {
+            EmptyView()
         }
     }
 }
 
 struct GestureMappingsView: View {
     var body: some View {
-        SettingsPage(title: "手势映射", subtitle: "调整全局默认动作") {
-            GroupBox {
-                GestureMappingList(bundleID: nil)
-            }
+        SettingsPage(title: "手势映射", subtitle: "添加并配置你需要的手势") {
+            GestureMappingEditor(bundleID: nil)
         }
     }
 }
@@ -53,7 +24,7 @@ struct ApplicationOverridesView: View {
     @State private var newBundleID = ""
 
     var body: some View {
-        SettingsPage(title: "应用覆盖", subtitle: "覆盖特定应用中的手势动作") {
+        SettingsPage(title: "应用覆盖", subtitle: "为特定应用配置不同的手势动作") {
             GroupBox("添加应用 Bundle ID") {
                 HStack {
                     TextField("例如 com.apple.Safari", text: $newBundleID)
@@ -71,11 +42,11 @@ struct ApplicationOverridesView: View {
                             Text(bundleID)
                                 .font(.headline)
                             Spacer()
-                            Button("移除", role: .destructive) {
+                            Button("移除应用", role: .destructive) {
                                 model.removeOverride(bundleID: bundleID)
                             }
                         }
-                        GestureMappingList(bundleID: bundleID)
+                        GestureMappingEditor(bundleID: bundleID)
                     }
                 }
             }
@@ -90,13 +61,6 @@ struct GeneralSettingsView: View {
         SettingsPage(title: "通用", subtitle: "运行方式与更新") {
             GroupBox {
                 VStack(alignment: .leading, spacing: 12) {
-                    Toggle(
-                        "暂停增强功能",
-                        isOn: Binding(
-                            get: { model.profile.isPaused },
-                            set: model.setPaused
-                        )
-                    )
                     Toggle(
                         "登录时启动 BetterMaigc",
                         isOn: Binding(
@@ -113,9 +77,9 @@ struct GeneralSettingsView: View {
 
             GroupBox("本版本更新 · 0.1.0") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("提升 Magic Mouse 三指手势的稳定性", systemImage: "computermouse")
-                    Label("优化 Mission Control 与显示桌面动作", systemImage: "rectangle.3.group")
-                    Label("修复权限识别和设置窗口置前问题", systemImage: "checkmark.shield")
+                    Label("支持按需添加 Magic Mouse 三指手势", systemImage: "hand.draw")
+                    Label("应用覆盖会继承未单独配置的全局动作", systemImage: "app.badge")
+                    Label("修复自定义快捷键录制流程", systemImage: "keyboard")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -123,144 +87,234 @@ struct GeneralSettingsView: View {
     }
 }
 
-struct DiagnosticsView: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        SettingsPage(title: "诊断", subtitle: "本地状态，不上传触点数据") {
-            GroupBox {
-                Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 10) {
-                    diagnosticRow("设备状态", model.statusTitle)
-                    diagnosticRow("辅助功能权限", model.accessibilityTrusted ? "已授权" : "未授权")
-                    diagnosticRow("已接收触点帧", "\(model.receivedFrameCount)")
-                    diagnosticRow("最近一帧触点数", "\(model.lastTouchCount)")
-                    diagnosticRow("最大触点数", "\(model.maximumTouchCountSeen)")
-                    diagnosticRow("已识别手势", "\(model.recognizedGestureCount)")
-                    diagnosticRow(
-                        "最近识别手势",
-                        model.lastRecognizedGesture?.displayName ?? "暂无"
-                    )
-                    diagnosticRow("已执行动作", "\(model.executedActionCount)")
-                    diagnosticRow(
-                        "最近执行动作",
-                        model.lastExecutedAction?.displayName ?? "暂无"
-                    )
-                    diagnosticRow("最近错误", model.lastError ?? "暂无")
-                    diagnosticRow("配置目录", ProfileStore.defaultDirectoryURL.path)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack {
-                Button("重置诊断") { model.resetDiagnostics() }
-                Button("重新检测设备") { model.restartAdapter() }
-            }
-        }
-    }
-
-    private func diagnosticRow(_ title: String, _ value: String) -> some View {
-        GridRow {
-            Text(title)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .textSelection(.enabled)
-        }
-    }
-}
-
-struct GestureMappingList: View {
+struct GestureMappingEditor: View {
     @EnvironmentObject private var model: AppModel
     let bundleID: String?
+    @State private var shortcutRecordingGesture: GestureID?
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(GestureID.allCases, id: \.self) { gesture in
+        GroupBox {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Label(gesture.displayName, systemImage: gesture.symbolName)
+                    Text(bundleID == nil ? "已添加的手势" : "应用专属手势")
+                        .font(.headline)
                     Spacer()
-                    GestureActionMenu(
-                        action: action(for: gesture),
-                        onSelect: {
-                            model.updateMapping(
-                                gesture: gesture,
-                                action: $0,
-                                bundleID: bundleID
-                            )
-                        }
-                    )
+                    addGestureMenu
                 }
-                .padding(.vertical, 9)
-                if gesture != GestureID.allCases.last {
-                    Divider()
+
+                if configuredGestures.isEmpty {
+                    ContentUnavailableView(
+                        "尚未添加任何手势",
+                        systemImage: "hand.draw",
+                        description: Text(emptyDescription)
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 150)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(configuredGestures) { gesture in
+                            mappingRow(for: gesture)
+                            if gesture != configuredGestures.last {
+                                Divider()
+                            }
+                        }
+                    }
+                }
+
+                if bundleID != nil {
+                    Text("未单独添加的手势会继续使用全局设置。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .sheet(item: $shortcutRecordingGesture) { gesture in
+            ShortcutRecorderSheet(
+                onRecord: {
+                    model.updateMapping(
+                        gesture: gesture,
+                        action: .shortcut($0),
+                        bundleID: bundleID
+                    )
+                    shortcutRecordingGesture = nil
+                },
+                onCancel: {
+                    shortcutRecordingGesture = nil
+                }
+            )
         }
     }
 
-    private func action(for gesture: GestureID) -> GestureAction {
-        if let bundleID, let action = model.profile.appOverrides[bundleID]?[gesture] {
-            return action
+    private var mappings: [GestureID: GestureAction] {
+        if let bundleID {
+            return model.profile.appOverrides[bundleID] ?? [:]
         }
-        return model.profile.globalMappings[gesture] ?? .disabled
+        return model.profile.globalMappings
+    }
+
+    private var configuredGestures: [GestureID] {
+        mappings.keys.sorted { $0.sortOrder < $1.sortOrder }
+    }
+
+    private var availableGestures: [GestureID] {
+        GestureID.allCases.filter { mappings[$0] == nil }
+    }
+
+    private var emptyDescription: String {
+        bundleID == nil
+            ? "从三指操作中选择手势并为它绑定动作。"
+            : "添加差异项，或保持空白以完全继承全局设置。"
+    }
+
+    private var addGestureMenu: some View {
+        Menu {
+            Button("二指操作（暂未支持）") {}
+                .disabled(true)
+            Menu("三指操作") {
+                if availableGestures.isEmpty {
+                    Text("已全部添加")
+                } else {
+                    ForEach(availableGestures) { gesture in
+                        Menu(gesture.displayName) {
+                            GestureActionButtons(
+                                allowDisable: bundleID != nil,
+                                onSelect: {
+                                    model.updateMapping(
+                                        gesture: gesture,
+                                        action: $0,
+                                        bundleID: bundleID
+                                    )
+                                },
+                                onRequestShortcutRecording: {
+                                    shortcutRecordingGesture = gesture
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            Button("四指操作（暂未支持）") {}
+                .disabled(true)
+        } label: {
+            Label("添加手势", systemImage: "plus")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderedProminent)
+    }
+
+    private func mappingRow(for gesture: GestureID) -> some View {
+        HStack {
+            Label(gesture.displayName, systemImage: gesture.symbolName)
+            Spacer()
+            GestureActionMenu(
+                action: mappings[gesture] ?? .disabled,
+                allowDisable: bundleID != nil,
+                onSelect: {
+                    model.updateMapping(
+                        gesture: gesture,
+                        action: $0,
+                        bundleID: bundleID
+                    )
+                },
+                onRequestShortcutRecording: {
+                    shortcutRecordingGesture = gesture
+                }
+            )
+            Button {
+                model.removeMapping(gesture: gesture, bundleID: bundleID)
+            } label: {
+                Image(systemName: "xmark.circle")
+            }
+            .buttonStyle(.borderless)
+            .help("删除手势")
+        }
+        .padding(.vertical, 9)
     }
 }
 
 struct GestureActionMenu: View {
     let action: GestureAction
+    let allowDisable: Bool
     let onSelect: (GestureAction) -> Void
+    let onRequestShortcutRecording: () -> Void
 
     var body: some View {
         Menu(action.displayName) {
-            Button("禁用") { onSelect(.disabled) }
-            Button("中键点击") { onSelect(.middleClick) }
-            Divider()
-            Button("上一个标签页") { onSelect(.shortcut(.previousTab)) }
-            Button("下一个标签页") { onSelect(.shortcut(.nextTab)) }
-            ForEach(SystemAction.allCases, id: \.self) { systemAction in
-                Button(systemAction.displayName) { onSelect(.system(systemAction)) }
-            }
-            Divider()
-            ShortcutRecorderButton(onRecord: { onSelect(.shortcut($0)) })
-            ApplicationPickerButton(onSelect: { onSelect(.launchApp(bundleID: $0)) })
+            GestureActionButtons(
+                allowDisable: allowDisable,
+                onSelect: onSelect,
+                onRequestShortcutRecording: onRequestShortcutRecording
+            )
         }
-        .frame(width: 170, alignment: .trailing)
+        .frame(width: 180, alignment: .trailing)
     }
 }
 
-struct ShortcutRecorderButton: View {
-    let onRecord: (KeyChord) -> Void
-    @State private var isRecording = false
-    @State private var monitor: Any?
+struct GestureActionButtons: View {
+    let allowDisable: Bool
+    let onSelect: (GestureAction) -> Void
+    let onRequestShortcutRecording: () -> Void
 
     var body: some View {
-        Button(isRecording ? "请按下快捷键…" : "录制自定义快捷键") {
-            startRecording()
+        if allowDisable {
+            Button("在此应用中禁用") { onSelect(.disabled) }
+            Divider()
+        }
+        Button("中键点击") { onSelect(.middleClick) }
+        Divider()
+        Button("上一个标签页") { onSelect(.shortcut(.previousTab)) }
+        Button("下一个标签页") { onSelect(.shortcut(.nextTab)) }
+        ForEach(SystemAction.allCases, id: \.self) { systemAction in
+            Button(systemAction.displayName) { onSelect(.system(systemAction)) }
+        }
+        Divider()
+        Button("录制自定义快捷键…") {
+            onRequestShortcutRecording()
+        }
+        ApplicationPickerButton(onSelect: { onSelect(.launchApp(bundleID: $0)) })
+    }
+}
+
+struct ShortcutRecorderSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var controller = ShortcutRecorderController()
+    let onRecord: (KeyChord) -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "keyboard")
+                .font(.system(size: 30))
+            Text("录制自定义快捷键")
+                .font(.headline)
+            Text("请按下要绑定的快捷键组合。\n按 Esc 或点击取消可退出。")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            ProgressView()
+                .controlSize(.small)
+            Button("取消") {
+                controller.cancel()
+                onCancel()
+                dismiss()
+            }
+        }
+        .padding(28)
+        .frame(width: 340)
+        .onAppear {
+            controller.start(
+                onRecord: {
+                    onRecord($0)
+                    dismiss()
+                },
+                onCancel: {
+                    onCancel()
+                    dismiss()
+                }
+            )
         }
         .onDisappear {
-            stopRecording()
+            controller.cancel()
         }
-    }
-
-    private func startRecording() {
-        stopRecording()
-        isRecording = true
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            onRecord(
-                KeyChord(
-                    keyCode: event.keyCode,
-                    modifiers: event.modifierFlags.keyModifiers
-                )
-            )
-            stopRecording()
-            return nil
-        }
-    }
-
-    private func stopRecording() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-            self.monitor = nil
-        }
-        isRecording = false
     }
 }
 
@@ -314,20 +368,9 @@ struct SettingsPage<Content: View>: View {
     }
 }
 
-struct StatusLabel: View {
-    let title: String
-    let isPositive: Bool
+extension GestureID: Identifiable {
+    public var id: Self { self }
 
-    var body: some View {
-        Label(
-            title,
-            systemImage: isPositive ? "checkmark.circle.fill" : "info.circle.fill"
-        )
-        .foregroundStyle(isPositive ? .green : .orange)
-    }
-}
-
-extension GestureID {
     var displayName: String {
         switch self {
         case .threeFingerTap: "三指轻点"
@@ -345,6 +388,16 @@ extension GestureID {
         case .swipeRight: "arrow.right"
         case .swipeUp: "arrow.up"
         case .swipeDown: "arrow.down"
+        }
+    }
+
+    fileprivate var sortOrder: Int {
+        switch self {
+        case .threeFingerTap: 0
+        case .swipeLeft: 1
+        case .swipeRight: 2
+        case .swipeUp: 3
+        case .swipeDown: 4
         }
     }
 }
@@ -367,7 +420,7 @@ extension SystemAction {
 extension GestureAction {
     var displayName: String {
         switch self {
-        case .disabled: "禁用"
+        case .disabled: "在此应用中禁用"
         case .middleClick: "中键点击"
         case let .system(action): action.displayName
         case let .shortcut(chord): chord.displayName
@@ -403,16 +456,5 @@ private extension KeyModifier {
         case .option: "⌥"
         case .shift: "⇧"
         }
-    }
-}
-
-private extension NSEvent.ModifierFlags {
-    var keyModifiers: Set<KeyModifier> {
-        var result = Set<KeyModifier>()
-        if contains(.command) { result.insert(.command) }
-        if contains(.control) { result.insert(.control) }
-        if contains(.option) { result.insert(.option) }
-        if contains(.shift) { result.insert(.shift) }
-        return result
     }
 }

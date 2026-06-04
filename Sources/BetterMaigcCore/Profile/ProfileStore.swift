@@ -14,10 +14,23 @@ public struct ProfileStore: Sendable {
         }
 
         do {
-            return try JSONDecoder().decode(
+            let configuration = try JSONDecoder().decode(
                 ProfileConfiguration.self,
                 from: Data(contentsOf: fileURL)
             )
+            guard configuration.version < ProfileConfiguration.currentVersion else {
+                return configuration
+            }
+            let backupURL = directoryURL.appending(
+                path: "config.v\(configuration.version)-\(Self.timestamp()).json"
+            )
+            try FileManager.default.copyItem(at: fileURL, to: backupURL)
+            let migrated = ProfileConfiguration(
+                launchAtLogin: configuration.launchAtLogin,
+                didCompleteOnboarding: configuration.didCompleteOnboarding
+            )
+            try save(migrated)
+            return migrated
         } catch {
             let backupURL = directoryURL.appending(
                 path: "config.corrupt-\(Self.timestamp()).json"

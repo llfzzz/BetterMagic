@@ -10,8 +10,10 @@ struct GestureCoordinatorTests {
 
     @Test func executesResolvedGestureAction() {
         let executor = ExecutorStub()
+        var profile = ProfileConfiguration.default
+        profile.globalMappings[.threeFingerTap] = .middleClick
         let coordinator = GestureCoordinator(
-            configuration: .default,
+            configuration: profile,
             executor: executor,
             frontmostApplication: FrontmostApplicationStub(bundleID: "com.apple.finder")
         )
@@ -25,6 +27,7 @@ struct GestureCoordinatorTests {
     @Test func respectsApplicationOverride() {
         let executor = ExecutorStub()
         var profile = ProfileConfiguration.default
+        profile.globalMappings[.threeFingerTap] = .middleClick
         profile.appOverrides["com.apple.Safari"] = [.threeFingerTap: .disabled]
         let coordinator = GestureCoordinator(
             configuration: profile,
@@ -35,13 +38,29 @@ struct GestureCoordinatorTests {
         coordinator.handle(.init(deviceID: 11, timestamp: 0, touches: touches))
         coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
 
-        #expect(executor.actions == [.disabled])
+        #expect(executor.actions.isEmpty)
+    }
+
+    @Test func doesNotExecuteUnconfiguredGesture() {
+        let executor = ExecutorStub()
+        let coordinator = GestureCoordinator(
+            configuration: .default,
+            executor: executor,
+            frontmostApplication: FrontmostApplicationStub(bundleID: nil)
+        )
+
+        coordinator.handle(.init(deviceID: 11, timestamp: 0, touches: touches))
+        coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
+
+        #expect(executor.actions.isEmpty)
     }
 
     @Test func reportsRecognizedGestureBeforeExecutingAction() {
         let executor = ExecutorStub()
+        var profile = ProfileConfiguration.default
+        profile.globalMappings[.threeFingerTap] = .middleClick
         let coordinator = GestureCoordinator(
-            configuration: .default,
+            configuration: profile,
             executor: executor,
             frontmostApplication: FrontmostApplicationStub(bundleID: nil)
         )
@@ -56,8 +75,10 @@ struct GestureCoordinatorTests {
 
     @Test func reportsSuccessfullyExecutedAction() {
         let executor = ExecutorStub()
+        var profile = ProfileConfiguration.default
+        profile.globalMappings[.threeFingerTap] = .middleClick
         let coordinator = GestureCoordinator(
-            configuration: .default,
+            configuration: profile,
             executor: executor,
             frontmostApplication: FrontmostApplicationStub(bundleID: nil)
         )
@@ -68,22 +89,6 @@ struct GestureCoordinatorTests {
         coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
 
         #expect(executed == [.middleClick])
-    }
-
-    @Test func pausedConfigurationDoesNotProcessFrames() {
-        let executor = ExecutorStub()
-        var profile = ProfileConfiguration.default
-        profile.isPaused = true
-        let coordinator = GestureCoordinator(
-            configuration: profile,
-            executor: executor,
-            frontmostApplication: FrontmostApplicationStub(bundleID: nil)
-        )
-
-        coordinator.handle(.init(deviceID: 11, timestamp: 0, touches: touches))
-        coordinator.handle(.init(deviceID: 11, timestamp: 0.1, touches: []))
-
-        #expect(executor.actions.isEmpty)
     }
 }
 
