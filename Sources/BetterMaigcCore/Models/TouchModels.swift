@@ -36,10 +36,19 @@ public struct TouchFrame: Equatable, Sendable {
 }
 
 public enum GestureID: String, CaseIterable, Codable, Hashable, Sendable {
+    case twoFingerTap
+    case twoFingerSwipeLeft
+    case twoFingerSwipeRight
+    case twoFingerSwipeUp
+    case twoFingerSwipeDown
     case threeFingerTap
     case swipeLeft
     case swipeRight
     case swipeUp
     case swipeDown
+    case fourFingerTap
+    case fourFingerSwipeLeft
+    case fourFingerSwipeRight
+    case fourFingerSwipeUp
+    case fourFingerSwipeDown
 }
-

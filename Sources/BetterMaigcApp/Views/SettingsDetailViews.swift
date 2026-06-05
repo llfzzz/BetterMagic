@@ -75,11 +75,11 @@ struct GeneralSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            GroupBox("本版本更新 · 0.1.0") {
+            GroupBox("本版本更新 · \(AppVersion.current.displayVersion)") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("支持按需添加 Magic Mouse 三指手势", systemImage: "hand.draw")
+                    Label("支持按需添加 Magic Mouse 二指、三指和四指手势", systemImage: "hand.draw")
                     Label("应用覆盖会继承未单独配置的全局动作", systemImage: "app.badge")
-                    Label("修复自定义快捷键录制流程", systemImage: "keyboard")
+                    Label("更新入口已指向 BetterMaigc 发布页", systemImage: "arrow.down.circle")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -162,44 +162,48 @@ struct GestureMappingEditor: View {
 
     private var emptyDescription: String {
         bundleID == nil
-            ? "从三指操作中选择手势并为它绑定动作。"
+            ? "从二指、三指或四指操作中选择手势并为它绑定动作。"
             : "添加差异项，或保持空白以完全继承全局设置。"
     }
 
     private var addGestureMenu: some View {
         Menu {
-            Button("二指操作（暂未支持）") {}
-                .disabled(true)
-            Menu("三指操作") {
-                if availableGestures.isEmpty {
-                    Text("已全部添加")
-                } else {
-                    ForEach(availableGestures) { gesture in
-                        Menu(gesture.displayName) {
-                            GestureActionButtons(
-                                allowDisable: bundleID != nil,
-                                onSelect: {
-                                    model.updateMapping(
-                                        gesture: gesture,
-                                        action: $0,
-                                        bundleID: bundleID
-                                    )
-                                },
-                                onRequestShortcutRecording: {
-                                    shortcutRecordingGesture = gesture
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-            Button("四指操作（暂未支持）") {}
-                .disabled(true)
+            gestureGroupMenu(title: "二指操作", fingerCount: 2)
+            gestureGroupMenu(title: "三指操作", fingerCount: 3)
+            gestureGroupMenu(title: "四指操作", fingerCount: 4)
         } label: {
             Label("添加手势", systemImage: "plus")
         }
         .menuStyle(.button)
         .buttonStyle(.borderedProminent)
+    }
+
+    @ViewBuilder
+    private func gestureGroupMenu(title: String, fingerCount: Int) -> some View {
+        Menu(title) {
+            let gestures = availableGestures.filter { $0.fingerCount == fingerCount }
+            if gestures.isEmpty {
+                Text("已全部添加")
+            } else {
+                ForEach(gestures) { gesture in
+                    Menu(gesture.displayName) {
+                        GestureActionButtons(
+                            allowDisable: bundleID != nil,
+                            onSelect: {
+                                model.updateMapping(
+                                    gesture: gesture,
+                                    action: $0,
+                                    bundleID: bundleID
+                                )
+                            },
+                            onRequestShortcutRecording: {
+                                shortcutRecordingGesture = gesture
+                            }
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private func mappingRow(for gesture: GestureID) -> some View {
@@ -373,31 +377,74 @@ extension GestureID: Identifiable {
 
     var displayName: String {
         switch self {
+        case .twoFingerTap: "二指轻点"
+        case .twoFingerSwipeLeft: "二指左滑"
+        case .twoFingerSwipeRight: "二指右滑"
+        case .twoFingerSwipeUp: "二指上滑"
+        case .twoFingerSwipeDown: "二指下滑"
         case .threeFingerTap: "三指轻点"
         case .swipeLeft: "三指左滑"
         case .swipeRight: "三指右滑"
         case .swipeUp: "三指上滑"
         case .swipeDown: "三指下滑"
+        case .fourFingerTap: "四指轻点"
+        case .fourFingerSwipeLeft: "四指左滑"
+        case .fourFingerSwipeRight: "四指右滑"
+        case .fourFingerSwipeUp: "四指上滑"
+        case .fourFingerSwipeDown: "四指下滑"
         }
     }
 
     var symbolName: String {
         switch self {
-        case .threeFingerTap: "hand.tap"
-        case .swipeLeft: "arrow.left"
-        case .swipeRight: "arrow.right"
-        case .swipeUp: "arrow.up"
-        case .swipeDown: "arrow.down"
+        case .twoFingerTap, .threeFingerTap, .fourFingerTap: "hand.tap"
+        case .twoFingerSwipeLeft, .swipeLeft, .fourFingerSwipeLeft: "arrow.left"
+        case .twoFingerSwipeRight, .swipeRight, .fourFingerSwipeRight: "arrow.right"
+        case .twoFingerSwipeUp, .swipeUp, .fourFingerSwipeUp: "arrow.up"
+        case .twoFingerSwipeDown, .swipeDown, .fourFingerSwipeDown: "arrow.down"
+        }
+    }
+
+    var fingerCount: Int {
+        switch self {
+        case .twoFingerTap,
+             .twoFingerSwipeLeft,
+             .twoFingerSwipeRight,
+             .twoFingerSwipeUp,
+             .twoFingerSwipeDown:
+            2
+        case .threeFingerTap,
+             .swipeLeft,
+             .swipeRight,
+             .swipeUp,
+             .swipeDown:
+            3
+        case .fourFingerTap,
+             .fourFingerSwipeLeft,
+             .fourFingerSwipeRight,
+             .fourFingerSwipeUp,
+             .fourFingerSwipeDown:
+            4
         }
     }
 
     fileprivate var sortOrder: Int {
         switch self {
-        case .threeFingerTap: 0
-        case .swipeLeft: 1
-        case .swipeRight: 2
-        case .swipeUp: 3
-        case .swipeDown: 4
+        case .twoFingerTap: 0
+        case .twoFingerSwipeLeft: 1
+        case .twoFingerSwipeRight: 2
+        case .twoFingerSwipeUp: 3
+        case .twoFingerSwipeDown: 4
+        case .threeFingerTap: 10
+        case .swipeLeft: 11
+        case .swipeRight: 12
+        case .swipeUp: 13
+        case .swipeDown: 14
+        case .fourFingerTap: 20
+        case .fourFingerSwipeLeft: 21
+        case .fourFingerSwipeRight: 22
+        case .fourFingerSwipeUp: 23
+        case .fourFingerSwipeDown: 24
         }
     }
 }

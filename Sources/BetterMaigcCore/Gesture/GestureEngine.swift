@@ -13,6 +13,7 @@ public struct GestureEngine: Sendable {
     }
 
     private struct Candidate: Sendable {
+        let fingerCount: Int
         let startedAt: TimeInterval
         var lastFrameAt: TimeInterval
         let initialCentroid: SIMD2<Float>
@@ -34,7 +35,7 @@ public struct GestureEngine: Sendable {
             return finishCandidate(at: frame.timestamp)
         }
 
-        guard frame.touches.count == 3 else {
+        guard Self.supportedFingerCounts.contains(frame.touches.count) else {
             candidate = nil
             return nil
         }
@@ -44,8 +45,15 @@ public struct GestureEngine: Sendable {
             candidate = nil
         }
 
+        if let current = candidate,
+           current.fingerCount != frame.touches.count {
+            candidate = nil
+            return nil
+        }
+
         if candidate == nil {
             candidate = Candidate(
+                fingerCount: frame.touches.count,
                 startedAt: frame.timestamp,
                 lastFrameAt: frame.timestamp,
                 initialCentroid: centroid(of: frame.touches),
@@ -66,7 +74,8 @@ public struct GestureEngine: Sendable {
 
         guard !current.didTrigger else { return nil }
         let delta = centroid(of: frame.touches) - current.initialCentroid
-        guard let gesture = swipeGesture(for: delta), canTrigger(at: frame.timestamp) else {
+        guard let gesture = swipeGesture(for: delta, fingerCount: current.fingerCount),
+              canTrigger(at: frame.timestamp) else {
             return nil
         }
 
@@ -87,7 +96,7 @@ public struct GestureEngine: Sendable {
         guard canTrigger(at: timestamp) else { return nil }
 
         lastTriggerAt = timestamp
-        return .threeFingerTap
+        return tapGesture(fingerCount: candidate.fingerCount)
     }
 
     private func canTrigger(at timestamp: TimeInterval) -> Bool {
@@ -95,21 +104,63 @@ public struct GestureEngine: Sendable {
         return timestamp - lastTriggerAt >= configuration.cooldown
     }
 
-    private func swipeGesture(for delta: SIMD2<Float>) -> GestureID? {
+    private func tapGesture(fingerCount: Int) -> GestureID? {
+        switch fingerCount {
+        case 2:
+            return .twoFingerTap
+        case 3:
+            return .threeFingerTap
+        case 4:
+            return .fourFingerTap
+        default:
+            return nil
+        }
+    }
+
+    private func swipeGesture(for delta: SIMD2<Float>, fingerCount: Int) -> GestureID? {
         let horizontal = abs(delta.x)
         let vertical = abs(delta.y)
 
         if horizontal >= configuration.swipeMinimumDisplacement,
            horizontal >= vertical * configuration.swipeAxisRatio {
-            return delta.x < 0 ? .swipeLeft : .swipeRight
+            return directionalSwipe(
+                fingerCount: fingerCount,
+                negative: delta.x < 0,
+                negativeGesture: (two: .twoFingerSwipeLeft, three: .swipeLeft, four: .fourFingerSwipeLeft),
+                positiveGesture: (two: .twoFingerSwipeRight, three: .swipeRight, four: .fourFingerSwipeRight)
+            )
         }
 
         if vertical >= configuration.swipeMinimumDisplacement,
            vertical >= horizontal * configuration.swipeAxisRatio {
-            return delta.y < 0 ? .swipeDown : .swipeUp
+            return directionalSwipe(
+                fingerCount: fingerCount,
+                negative: delta.y < 0,
+                negativeGesture: (two: .twoFingerSwipeDown, three: .swipeDown, four: .fourFingerSwipeDown),
+                positiveGesture: (two: .twoFingerSwipeUp, three: .swipeUp, four: .fourFingerSwipeUp)
+            )
         }
 
         return nil
+    }
+
+    private func directionalSwipe(
+        fingerCount: Int,
+        negative: Bool,
+        negativeGesture: (two: GestureID, three: GestureID, four: GestureID),
+        positiveGesture: (two: GestureID, three: GestureID, four: GestureID)
+    ) -> GestureID? {
+        let gestures = negative ? negativeGesture : positiveGesture
+        switch fingerCount {
+        case 2:
+            return gestures.two
+        case 3:
+            return gestures.three
+        case 4:
+            return gestures.four
+        default:
+            return nil
+        }
     }
 
     private func centroid(of touches: [TouchPoint]) -> SIMD2<Float> {
@@ -132,5 +183,6 @@ public struct GestureEngine: Sendable {
         let delta = lhs - rhs
         return (delta.x * delta.x + delta.y * delta.y).squareRoot()
     }
-}
 
+    private static let supportedFingerCounts: Set<Int> = [2, 3, 4]
+}

@@ -15,6 +15,9 @@ struct MenuContentView: View {
                 openWindow(id: "onboarding")
             }
         }
+        Button("检查更新") {
+            model.openReleasesPage()
+        }
         Divider()
         Button("退出 BetterMaigc") {
             NSApplication.shared.terminate(nil)

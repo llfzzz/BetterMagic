@@ -2,6 +2,25 @@
 
 All notable changes to BetterMaigc are documented in this file.
 
+## v0.2.0 - 2026-06-04
+
+### Added
+
+- Added support for two-finger and four-finger tap and directional swipe
+  gestures while preserving existing three-finger gesture identifiers.
+
+### Changed
+
+- The settings UI now groups gestures by finger count when adding mappings.
+- The version shown in the settings UI now comes from the app bundle metadata.
+- The manual update entry now points to the canonical `llfzzz/BetterMagic`
+  GitHub Releases page.
+
+### Notes
+
+- Automatic update packaging and notarized tag releases are deferred until the
+  Apple Developer Program enrollment is approved.
+
 ## v0.1.0 - 2026-06-04
 
 ### Added

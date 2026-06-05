@@ -1,6 +1,7 @@
 # Third-Party Notices
 
-BetterMaigc v0.1 is an original implementation. No third-party source files are vendored.
+BetterMaigc is an original implementation. No third-party source files are
+vendored.
 
 The following MIT-licensed projects were reviewed as technical references:
 

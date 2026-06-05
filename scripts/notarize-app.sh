@@ -21,4 +21,3 @@ codesign --verify --deep --strict "$APP"
 spctl --assess --type execute --verbose "$APP"
 
 echo "Notarized $APP"
-

@@ -187,5 +187,5 @@ final class AppModel: ObservableObject {
 }
 
 enum ProductLinks {
-    static let releases = URL(string: "https://github.com/BetterMaigc/BetterMaigc/releases")!
+    static let releases = URL(string: "https://github.com/llfzzz/BetterMagic/releases")!
 }
