@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE_APP="$ROOT/build/BetterMaigc.app"
-DESTINATION_APP="/Applications/BetterMaigc.app"
-BUNDLE_ID="com.bettermaigc.BetterMaigc"
+SOURCE_APP="$ROOT/build/BetterMagic.app"
+DESTINATION_APP="/Applications/BetterMagic.app"
+BUNDLE_ID="com.bettermagic.BetterMagic"
 RESET_ACCESSIBILITY=false
 
 if [[ "${1:-}" == "--reset-accessibility" ]]; then
@@ -32,7 +32,7 @@ fi
 echo "Signing local installation with: $SIGN_IDENTITY"
 CODE_SIGN_IDENTITY="$SIGN_IDENTITY" "$ROOT/scripts/build-app.sh" release
 
-pkill -x BetterMaigc >/dev/null 2>&1 || true
+pkill -x BetterMagic >/dev/null 2>&1 || true
 rm -rf "$DESTINATION_APP"
 ditto "$SOURCE_APP" "$DESTINATION_APP"
 "$ROOT/scripts/verify-stable-signing.sh" "$DESTINATION_APP"

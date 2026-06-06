@@ -3,38 +3,38 @@
 import PackageDescription
 
 let package = Package(
-    name: "BetterMaigc",
+    name: "BetterMagic",
     platforms: [
         .macOS(.v15),
     ],
     products: [
-        .library(name: "BetterMaigcCore", targets: ["BetterMaigcCore"]),
-        .executable(name: "BetterMaigc", targets: ["BetterMaigcApp"]),
+        .library(name: "BetterMagicCore", targets: ["BetterMagicCore"]),
+        .executable(name: "BetterMagic", targets: ["BetterMagicApp"]),
     ],
     targets: [
         .target(
-            name: "BetterMaigcCore",
+            name: "BetterMagicCore",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]
         ),
         .testTarget(
-            name: "BetterMaigcCoreTests",
-            dependencies: ["BetterMaigcCore"],
+            name: "BetterMagicCoreTests",
+            dependencies: ["BetterMagicCore"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]
         ),
         .testTarget(
-            name: "BetterMaigcAppTests",
-            dependencies: ["BetterMaigcApp"],
+            name: "BetterMagicAppTests",
+            dependencies: ["BetterMagicApp"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]
         ),
         .executableTarget(
-            name: "BetterMaigcApp",
-            dependencies: ["BetterMaigcCore"],
+            name: "BetterMagicApp",
+            dependencies: ["BetterMagicCore"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]

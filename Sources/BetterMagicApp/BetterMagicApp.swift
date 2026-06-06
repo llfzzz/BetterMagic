@@ -1,11 +1,11 @@
 import SwiftUI
 
 @main
-struct BetterMaigcApp: App {
+struct BetterMagicApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup("欢迎使用 BetterMaigc", id: "onboarding") {
+        WindowGroup("欢迎使用 BetterMagic", id: "onboarding") {
             OnboardingHostView()
                 .environmentObject(model)
         }
@@ -18,7 +18,7 @@ struct BetterMaigcApp: App {
             Image(systemName: "computermouse")
         }
 
-        Window("BetterMaigc 设置", id: "settings") {
+        Window("BetterMagic 设置", id: "settings") {
             SettingsRootView()
                 .environmentObject(model)
         }

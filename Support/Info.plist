@@ -5,28 +5,28 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
-    <string>BetterMaigc</string>
+    <string>BetterMagic</string>
     <key>CFBundleExecutable</key>
-    <string>BetterMaigc</string>
+    <string>BetterMagic</string>
     <key>CFBundleIdentifier</key>
-    <string>com.bettermaigc.BetterMaigc</string>
+    <string>com.bettermagic.BetterMagic</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>BetterMaigc</string>
+    <string>BetterMagic</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.2.0</string>
+    <string>0.2.1</string>
     <key>CFBundleVersion</key>
-    <string>200</string>
+    <string>201</string>
     <key>LSMinimumSystemVersion</key>
     <string>15.0</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 BetterMaigc.</string>
+    <string>Copyright © 2026 BetterMagic.</string>
 </dict>
 </plist>

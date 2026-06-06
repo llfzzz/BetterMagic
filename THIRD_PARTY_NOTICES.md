@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-BetterMaigc is an original implementation. No third-party source files are
+BetterMagic is an original implementation. No third-party source files are
 vendored.
 
 The following MIT-licensed projects were reviewed as technical references:

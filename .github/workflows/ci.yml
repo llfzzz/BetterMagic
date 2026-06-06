@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - feature/bettermaigc-mvp
+      - feature/bettermagic-mvp
   pull_request:
 
 jobs:

@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to BetterMaigc are documented in this file.
+All notable changes to BetterMagic are documented in this file.
+
+## v0.2.1 - 2026-06-06
+
+### Fixed
+
+- 修复若干显示、打包与安装镜像体验问题。
 
 ## v0.2.0 - 2026-06-04
 

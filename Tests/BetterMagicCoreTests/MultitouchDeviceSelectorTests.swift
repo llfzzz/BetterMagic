@@ -1,5 +1,5 @@
 import Testing
-@testable import BetterMaigcCore
+@testable import BetterMagicCore
 
 struct MultitouchDeviceSelectorTests {
     @Test func selectsOnlyRegistryConfirmedMagicMouse() {

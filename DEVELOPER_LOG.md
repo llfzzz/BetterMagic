@@ -1,4 +1,4 @@
-# BetterMaigc 开发者日志
+# BetterMagic 开发者日志
 
 ## 2026-06-01 - v0.1.0 本地 MVP
 

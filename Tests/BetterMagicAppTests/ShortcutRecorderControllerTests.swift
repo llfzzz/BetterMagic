@@ -1,7 +1,7 @@
-import BetterMaigcCore
+import BetterMagicCore
 import Foundation
 import Testing
-@testable import BetterMaigcApp
+@testable import BetterMagicApp
 
 @MainActor
 struct ShortcutRecorderControllerTests {

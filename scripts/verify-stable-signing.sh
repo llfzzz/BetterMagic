@@ -1,8 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
 
-APP_PATH="${1:-/Applications/BetterMaigc.app}"
-BUNDLE_ID="com.bettermaigc.BetterMaigc"
+APP_PATH="${1:-/Applications/BetterMagic.app}"
+BUNDLE_ID="com.bettermagic.BetterMagic"
 
 if [[ ! -d "$APP_PATH" ]]; then
     echo "Missing app bundle: $APP_PATH" >&2

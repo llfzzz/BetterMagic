@@ -10,7 +10,7 @@ struct SettingsRootView: View {
                 Label($0.title, systemImage: $0.symbol)
                     .tag($0)
             }
-            .navigationTitle("BetterMaigc")
+            .navigationTitle("BetterMagic")
         } detail: {
             switch selection ?? .home {
             case .home:
@@ -24,7 +24,7 @@ struct SettingsRootView: View {
             }
         }
         .alert(
-            "BetterMaigc",
+            "BetterMagic",
             isPresented: Binding(
                 get: { model.lastError != nil },
                 set: { if !$0 { model.clearLastError() } }

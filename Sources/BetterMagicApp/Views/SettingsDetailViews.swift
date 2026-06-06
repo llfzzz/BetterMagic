@@ -1,5 +1,5 @@
 import AppKit
-import BetterMaigcCore
+import BetterMagicCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -62,7 +62,7 @@ struct GeneralSettingsView: View {
             GroupBox {
                 VStack(alignment: .leading, spacing: 12) {
                     Toggle(
-                        "登录时启动 BetterMaigc",
+                        "登录时启动 BetterMagic",
                         isOn: Binding(
                             get: { model.loginAtLaunchEnabled },
                             set: model.setLaunchAtLogin
@@ -79,7 +79,7 @@ struct GeneralSettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("支持按需添加 Magic Mouse 二指、三指和四指手势", systemImage: "hand.draw")
                     Label("应用覆盖会继承未单独配置的全局动作", systemImage: "app.badge")
-                    Label("更新入口已指向 BetterMaigc 发布页", systemImage: "arrow.down.circle")
+                    Label("更新入口已指向 BetterMagic 发布页", systemImage: "arrow.down.circle")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

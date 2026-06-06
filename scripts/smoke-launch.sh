@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_PATH="${APP_PATH:-$ROOT_DIR/build/BetterMaigc.app}"
-EXECUTABLE_PATH="$APP_PATH/Contents/MacOS/BetterMaigc"
+APP_PATH="${APP_PATH:-$ROOT_DIR/build/BetterMagic.app}"
+EXECUTABLE_PATH="$APP_PATH/Contents/MacOS/BetterMagic"
 WAIT_SECONDS="${1:-5}"
 REPORTS_DIR="$HOME/Library/Logs/DiagnosticReports"
 
@@ -15,19 +15,19 @@ fi
 pkill -f "$EXECUTABLE_PATH" >/dev/null 2>&1 || true
 sleep 1
 
-before_count="$(find "$REPORTS_DIR" -maxdepth 1 -name 'BetterMaigc-*.ips' -mmin -2 | wc -l | tr -d ' ')"
+before_count="$(find "$REPORTS_DIR" -maxdepth 1 -name 'BetterMagic-*.ips' -mmin -2 | wc -l | tr -d ' ')"
 open "$APP_PATH"
 sleep "$WAIT_SECONDS"
 
 if ! pgrep -f "$EXECUTABLE_PATH" >/dev/null; then
-    echo "BetterMaigc exited during the ${WAIT_SECONDS}s smoke test" >&2
+    echo "BetterMagic exited during the ${WAIT_SECONDS}s smoke test" >&2
     exit 1
 fi
 
-after_count="$(find "$REPORTS_DIR" -maxdepth 1 -name 'BetterMaigc-*.ips' -mmin -2 | wc -l | tr -d ' ')"
+after_count="$(find "$REPORTS_DIR" -maxdepth 1 -name 'BetterMagic-*.ips' -mmin -2 | wc -l | tr -d ' ')"
 if (( after_count > before_count )); then
-    echo "A new BetterMaigc crash report was created during the smoke test" >&2
+    echo "A new BetterMagic crash report was created during the smoke test" >&2
     exit 1
 fi
 
-echo "BetterMaigc remained alive for ${WAIT_SECONDS}s"
+echo "BetterMagic remained alive for ${WAIT_SECONDS}s"

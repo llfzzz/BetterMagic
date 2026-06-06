@@ -1,5 +1,5 @@
 import Testing
-@testable import BetterMaigcCore
+@testable import BetterMagicCore
 
 struct ActionExecutorTests {
     @Test func rejectsActionWhenAccessibilityPermissionIsMissing() {
@@ -20,7 +20,7 @@ struct ActionExecutorTests {
     @Test func explainsHowToGrantMissingAccessibilityPermission() {
         #expect(
             ActionExecutorError.accessibilityPermissionRequired.localizedDescription
-                == "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMaigc。"
+                == "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMagic。"
         )
     }
 

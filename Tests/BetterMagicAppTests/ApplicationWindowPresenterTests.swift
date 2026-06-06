@@ -1,5 +1,5 @@
 import Testing
-@testable import BetterMaigcApp
+@testable import BetterMagicApp
 
 @MainActor
 struct ApplicationWindowPresenterTests {
@@ -11,14 +11,14 @@ struct ApplicationWindowPresenterTests {
             schedule: { deferredPresentation = $0 }
         )
 
-        presenter.present(windowTitled: "BetterMaigc 设置")
+        presenter.present(windowTitled: "BetterMagic 设置")
         #expect(application.events == [.activate])
 
         deferredPresentation?()
         #expect(application.events == [
             .activate,
             .activate,
-            .bringWindowToFront("BetterMaigc 设置"),
+            .bringWindowToFront("BetterMagic 设置"),
         ])
     }
 }

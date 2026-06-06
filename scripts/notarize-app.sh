@@ -7,8 +7,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 CODE_SIGN_IDENTITY="$DEVELOPER_ID_APPLICATION" "$ROOT/scripts/build-app.sh" release
 
-APP="$ROOT/build/BetterMaigc.app"
-ARCHIVE="$ROOT/build/BetterMaigc.zip"
+APP="$ROOT/build/BetterMagic.app"
+ARCHIVE="$ROOT/build/BetterMagic.zip"
 rm -f "$ARCHIVE"
 ditto -c -k --keepParent "$APP" "$ARCHIVE"
 

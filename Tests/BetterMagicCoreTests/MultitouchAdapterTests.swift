@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import BetterMaigcCore
+@testable import BetterMagicCore
 
 struct MultitouchAdapterTests {
     @Test func subscribesRegistryConfirmedDeviceAndForwardsFrames() throws {

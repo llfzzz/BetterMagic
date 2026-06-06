@@ -1,5 +1,5 @@
 import Testing
-@testable import BetterMaigcApp
+@testable import BetterMagicApp
 
 struct AppVersionTests {
     @Test func readsDisplayVersionFromInfoDictionary() {

@@ -57,7 +57,7 @@ public struct ProfileStore: Sendable {
         FileManager.default.urls(
             for: .applicationSupportDirectory,
             in: .userDomainMask
-        )[0].appending(path: "BetterMaigc", directoryHint: .isDirectory)
+        )[0].appending(path: "BetterMagic", directoryHint: .isDirectory)
     }
 
     private static func timestamp() -> String {

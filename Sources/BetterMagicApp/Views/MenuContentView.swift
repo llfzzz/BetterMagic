@@ -8,7 +8,7 @@ struct MenuContentView: View {
     var body: some View {
         Button("打开设置") {
             openWindow(id: "settings")
-            windowPresenter.present(windowTitled: "BetterMaigc 设置")
+            windowPresenter.present(windowTitled: "BetterMagic 设置")
         }
         if !model.profile.didCompleteOnboarding {
             Button("完成首次设置") {
@@ -19,7 +19,7 @@ struct MenuContentView: View {
             model.openReleasesPage()
         }
         Divider()
-        Button("退出 BetterMaigc") {
+        Button("退出 BetterMagic") {
             NSApplication.shared.terminate(nil)
         }
     }

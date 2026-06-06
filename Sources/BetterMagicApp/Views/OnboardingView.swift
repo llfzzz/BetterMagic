@@ -1,5 +1,5 @@
 import AppKit
-import BetterMaigcCore
+import BetterMagicCore
 import SwiftUI
 
 struct OnboardingHostView: View {
@@ -69,7 +69,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("让 Magic Mouse 更顺手")
                 .font(.largeTitle.bold())
-            Text("BetterMaigc 在本机内存中识别触点轨迹，为 Magic Mouse 增加五种低误触手势。触点轨迹不会上传，也不会写入磁盘。")
+            Text("BetterMagic 在本机内存中识别触点轨迹，为 Magic Mouse 增加五种低误触手势。触点轨迹不会上传，也不会写入磁盘。")
                 .foregroundStyle(.secondary)
             Label("官网直接分发工具，不通过 Mac App Store 安装", systemImage: "shippingbox")
         }
@@ -79,7 +79,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("授予辅助功能权限")
                 .font(.title.bold())
-            Text("该权限用于合成中键与快捷键。未授权时，BetterMaigc 不会执行任何手势动作。")
+            Text("该权限用于合成中键与快捷键。未授权时，BetterMagic 不会执行任何手势动作。")
                 .foregroundStyle(.secondary)
             HStack {
                 Button("请求权限") { model.requestAccessibility() }
@@ -92,7 +92,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("设置完成")
                 .font(.title.bold())
-            Text("BetterMaigc 将常驻菜单栏。你可以随时按需添加和调整手势映射。")
+            Text("BetterMagic 将常驻菜单栏。你可以随时按需添加和调整手势映射。")
                 .foregroundStyle(.secondary)
             ForEach(GestureID.allCases) {
                 Label($0.displayName, systemImage: $0.symbolName)

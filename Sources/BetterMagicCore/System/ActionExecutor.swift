@@ -11,7 +11,7 @@ public enum ActionExecutorError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .accessibilityPermissionRequired:
-            return "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMaigc。"
+            return "需要辅助功能权限。请在系统设置 > 隐私与安全性 > 辅助功能中允许 BetterMagic。"
         case let .applicationNotFound(bundleID):
             return "找不到要打开的应用：\(bundleID)"
         case .eventCreationFailed:

@@ -1,10 +1,10 @@
 # Release Process
 
-BetterMaigc release binaries are distributed through GitHub Releases. Automatic
+BetterMagic release binaries are distributed through GitHub Releases. Automatic
 Sparkle updates and tag-triggered notarized releases are deferred until Apple
 Developer Program enrollment is approved.
 
-## Current v0.2.0 release path
+## Current v0.2.1 release path
 
 Use this path while Developer ID signing and notarization are unavailable.
 
@@ -25,8 +25,8 @@ shasum -a 256 -c SHA256SUMS
 Upload these files manually to the GitHub release:
 
 ```text
-build/BetterMaigc-v0.2.0-macos.dmg
-build/BetterMaigc-v0.2.0-macos.zip
+build/BetterMagic-v0.2.1-macos.dmg
+build/BetterMagic-v0.2.1-macos.zip
 build/SHA256SUMS
 ```
 
@@ -41,8 +41,8 @@ The tag version must match `CFBundleShortVersionString`. `CFBundleVersion` uses:
 major * 10000 + minor * 100 + patch
 ```
 
-For example, `v0.2.0` requires `CFBundleShortVersionString=0.2.0` and
-`CFBundleVersion=200`.
+For example, `v0.2.1` requires `CFBundleShortVersionString=0.2.1` and
+`CFBundleVersion=201`.
 
 ## After Apple Developer approval
 
@@ -51,7 +51,7 @@ certificate, configure notarization credentials, then use:
 
 ```bash
 export DEVELOPER_ID_APPLICATION="Developer ID Application: Example (TEAMID)"
-export NOTARY_KEYCHAIN_PROFILE="bettermaigc-notary"
+export NOTARY_KEYCHAIN_PROFILE="bettermagic-notary"
 ./scripts/notarize-app.sh
 ```
 

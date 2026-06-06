@@ -1,5 +1,5 @@
 import AppKit
-import BetterMaigcCore
+import BetterMagicCore
 import Foundation
 
 @MainActor
