@@ -68,8 +68,8 @@ struct GeneralSettingsView: View {
                             set: model.setLaunchAtLogin
                         )
                     )
-                    Button("手动检查更新") {
-                        model.openReleasesPage()
+                    Button("检查更新") {
+                        model.checkForUpdates()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,7 +79,7 @@ struct GeneralSettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("支持按需添加 Magic Mouse 二指、三指和四指手势", systemImage: "hand.draw")
                     Label("应用覆盖会继承未单独配置的全局动作", systemImage: "app.badge")
-                    Label("更新入口已指向 BetterMagic 发布页", systemImage: "arrow.down.circle")
+                    Label("使用 Sparkle 自动检查和安装后续版本", systemImage: "arrow.down.circle")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

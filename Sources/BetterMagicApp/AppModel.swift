@@ -13,16 +13,20 @@ final class AppModel: ObservableObject {
     private let adapter: MultitouchAdapter
     private let coordinator: GestureCoordinator
     private let loginItem = LoginItemManager()
+    private let updateChecker: UpdateChecking
     private var permissionTimer: Timer?
 
     init(
         store: ProfileStore = .init(),
         permission: AccessibilityPermission = .init(),
-        adapter: MultitouchAdapter = .init()
+        adapter: MultitouchAdapter = .init(),
+        updateChecker: UpdateChecking? = nil,
+        startsServices: Bool = true
     ) {
         self.store = store
         self.permission = permission
         self.adapter = adapter
+        self.updateChecker = updateChecker ?? SparkleUpdateChecker()
 
         let initialProfile: ProfileConfiguration
         var startupError: String?
@@ -48,11 +52,13 @@ final class AppModel: ObservableObject {
             }
         }
 
-        startAdapter()
-        permissionTimer = .scheduledTimer(withTimeInterval: 1, repeats: true) {
-            [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.refreshAccessibilityPermission()
+        if startsServices {
+            startAdapter()
+            permissionTimer = .scheduledTimer(withTimeInterval: 1, repeats: true) {
+                [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.refreshAccessibilityPermission()
+                }
             }
         }
     }
@@ -132,8 +138,8 @@ final class AppModel: ObservableObject {
         lastError = nil
     }
 
-    func openReleasesPage() {
-        NSWorkspace.shared.open(ProductLinks.releases)
+    func checkForUpdates() {
+        updateChecker.checkForUpdates()
     }
 
     private func startAdapter() {

@@ -16,7 +16,7 @@ struct MenuContentView: View {
             }
         }
         Button("检查更新") {
-            model.openReleasesPage()
+            model.checkForUpdates()
         }
         Divider()
         Button("退出 BetterMagic") {

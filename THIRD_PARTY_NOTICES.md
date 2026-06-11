@@ -3,6 +3,11 @@
 BetterMagic is an original implementation. No third-party source files are
 vendored.
 
+The app links the following third-party runtime dependency:
+
+- [Sparkle](https://github.com/sparkle-project/Sparkle), MIT License. Used for
+  direct-distribution macOS app updates.
+
 The following MIT-licensed projects were reviewed as technical references:
 
 - [Kyome22/OpenMultitouchSupport](https://github.com/Kyome22/OpenMultitouchSupport), MIT License. Reviewed for private `MultitouchSupport.framework` integration patterns.

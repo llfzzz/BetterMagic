@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-: "${DEVELOPER_ID_APPLICATION:?Set DEVELOPER_ID_APPLICATION to the Developer ID Application certificate name}"
-: "${NOTARY_KEYCHAIN_PROFILE:?Set NOTARY_KEYCHAIN_PROFILE to a notarytool keychain profile}"
+source "$ROOT/scripts/lib-notary.sh"
 
+require_developer_id_application
 CODE_SIGN_IDENTITY="$DEVELOPER_ID_APPLICATION" "$ROOT/scripts/build-app.sh" release
 
 APP="$ROOT/build/BetterMagic.app"
@@ -12,11 +12,8 @@ ARCHIVE="$ROOT/build/BetterMagic.zip"
 rm -f "$ARCHIVE"
 ditto -c -k --keepParent "$APP" "$ARCHIVE"
 
-xcrun notarytool submit "$ARCHIVE" \
-  --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
-  --wait
-xcrun stapler staple "$APP"
-xcrun stapler validate "$APP"
+submit_for_notarization "$ARCHIVE"
+staple_and_validate "$APP"
 codesign --verify --deep --strict "$APP"
 spctl --assess --type execute --verbose "$APP"
 

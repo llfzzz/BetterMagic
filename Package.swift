@@ -11,6 +11,9 @@ let package = Package(
         .library(name: "BetterMagicCore", targets: ["BetterMagicCore"]),
         .executable(name: "BetterMagic", targets: ["BetterMagicApp"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.3"),
+    ],
     targets: [
         .target(
             name: "BetterMagicCore",
@@ -34,7 +37,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "BetterMagicApp",
-            dependencies: ["BetterMagicCore"],
+            dependencies: [
+                "BetterMagicCore",
+                .product(name: "Sparkle", package: "Sparkle"),
+            ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]

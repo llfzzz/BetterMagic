@@ -2,6 +2,31 @@
 
 All notable changes to BetterMagic are documented in this file.
 
+## v0.3.0 - 2026-06-08
+
+### Added
+
+- Added Sparkle-based update checks and appcast metadata for direct
+  distribution.
+- Added Developer ID notarization-aware packaging scripts for signed ZIP and
+  DMG release assets.
+- Added a tag-triggered GitHub Actions release workflow that notarizes release
+  assets, publishes a GitHub Release, and deploys `appcast.xml` to GitHub
+  Pages.
+
+### Changed
+
+- The in-app update entry now invokes Sparkle instead of opening the GitHub
+  Releases page.
+- Release metadata now uses `CFBundleShortVersionString=0.3.0` and
+  `CFBundleVersion=300`.
+
+### Notes
+
+- `v0.3.0` is the automatic-update bootstrap release. Existing non-Sparkle
+  builds still need to install it manually before Sparkle can update future
+  versions.
+
 ## v0.2.1 - 2026-06-06
 
 ### Fixed

@@ -1,5 +1,18 @@
 # BetterMagic 开发者日志
 
+## 2026-06-08 - v0.3.0 发布链路
+
+### 用户可见变更
+
+- 增加 Sparkle 更新检查入口，为后续版本自动更新打基础。
+
+### 发布工程变更
+
+- 打包脚本支持 Developer ID Application 签名、公证、staple 和 DMG 公证。
+- 新增 tag 触发的 GitHub Actions release workflow，用于生成 notarized
+  ZIP/DMG、GitHub Release 和 Sparkle appcast。
+- `v0.3.0` 是自动更新引导版本；已经安装旧版本的用户仍需手动安装一次。
+
 ## 2026-06-01 - v0.1.0 本地 MVP
 
 ### 用户可见变更

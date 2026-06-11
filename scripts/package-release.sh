@@ -2,23 +2,41 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/lib-notary.sh"
 INFO_PLIST="$ROOT/Support/Info.plist"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")"
 APP_NAME="BetterMagic"
 APP="$ROOT/build/$APP_NAME.app"
 ARCHIVE="$ROOT/build/$APP_NAME-v$VERSION-macos.zip"
+NOTARY_ARCHIVE="$ROOT/build/$APP_NAME-v$VERSION-notary.zip"
 DMG_ROOT="$ROOT/build/dmgroot"
 DMG="$ROOT/build/$APP_NAME-v$VERSION-macos.dmg"
 RW_DMG="$ROOT/build/$APP_NAME-v$VERSION-macos-rw.dmg"
 MOUNT_DIR="$ROOT/build/dmgmount"
 CHECKSUMS="$ROOT/build/SHA256SUMS"
 VOLUME_NAME="$APP_NAME v$VERSION"
+NOTARIZE_RELEASE="${NOTARIZE_RELEASE:-false}"
+BUILD_IDENTITY="${DEVELOPER_ID_APPLICATION:-${CODE_SIGN_IDENTITY:--}}"
 
-"$ROOT/scripts/build-app.sh" release
+if [[ "$NOTARIZE_RELEASE" == "true" ]]; then
+  require_developer_id_application
+  BUILD_IDENTITY="$DEVELOPER_ID_APPLICATION"
+fi
+
+CODE_SIGN_IDENTITY="$BUILD_IDENTITY" "$ROOT/scripts/build-app.sh" release
 
 rm -rf "$DMG_ROOT"
 rm -rf "$MOUNT_DIR"
-rm -f "$ARCHIVE" "$DMG" "$RW_DMG" "$CHECKSUMS"
+rm -f "$ARCHIVE" "$NOTARY_ARCHIVE" "$DMG" "$RW_DMG" "$CHECKSUMS"
+
+if [[ "$NOTARIZE_RELEASE" == "true" ]]; then
+  ditto -c -k --keepParent "$APP" "$NOTARY_ARCHIVE"
+  submit_for_notarization "$NOTARY_ARCHIVE"
+  staple_and_validate "$APP"
+  codesign --verify --deep --strict "$APP"
+  spctl --assess --type execute --verbose "$APP"
+fi
+
 ditto -c -k --keepParent --norsrc --noextattr --noqtn --noacl "$APP" "$ARCHIVE"
 mkdir -p "$DMG_ROOT/.background"
 ditto --norsrc --noextattr --noqtn --noacl "$APP" "$DMG_ROOT/$APP_NAME.app"
@@ -183,9 +201,20 @@ hdiutil convert "$RW_DMG" \
   -imagekey zlib-level=9 \
   -o "$DMG"
 
+if [[ "$BUILD_IDENTITY" == Developer\ ID\ Application:* ]]; then
+  codesign --force --timestamp --sign "$BUILD_IDENTITY" "$DMG"
+  codesign --verify --strict "$DMG"
+fi
+
+if [[ "$NOTARIZE_RELEASE" == "true" ]]; then
+  submit_for_notarization "$DMG"
+  staple_and_validate "$DMG"
+  spctl --assess --type open --context context:primary-signature --verbose "$DMG"
+fi
+
 rm -rf "$DMG_ROOT"
 rm -rf "$MOUNT_DIR"
-rm -f "$RW_DMG"
+rm -f "$RW_DMG" "$NOTARY_ARCHIVE"
 
 (
   cd "$ROOT/build"
